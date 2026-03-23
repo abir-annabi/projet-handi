@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { construireUrlApi } from "@/lib/config";
 
 interface Question {
@@ -40,19 +40,28 @@ export function PassageTest({ test, onTerminer, onAnnuler }: PassageTestProps) {
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [tempsDebut] = useState(Date.now());
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const isSubmittedRef = useRef(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       setTempsRestant(prev => {
         if (prev <= 1) {
-          soumettreTest();
+          if (!isSubmittedRef.current) {
+            isSubmittedRef.current = true;
+            soumettreTest();
+          }
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
 
-    return () => clearInterval(timer);
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
   }, []);
 
   const formatTemps = (secondes: number) => {
@@ -84,7 +93,18 @@ export function PassageTest({ test, onTerminer, onAnnuler }: PassageTestProps) {
     setQuestionActuelle(index);
   };
 
-  const soumettreTest = async () => {
+  const soumettreTest = useCallback(async () => {
+    if (isSubmittedRef.current) {
+      return; // Prevent multiple submissions
+    }
+    
+    isSubmittedRef.current = true;
+    
+    // Clear the timer
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    
     setChargement(true);
     setErreur(null);
 
@@ -138,7 +158,7 @@ export function PassageTest({ test, onTerminer, onAnnuler }: PassageTestProps) {
     } finally {
       setChargement(false);
     }
-  };
+  }, [test.id_test, reponses, test.questions, tempsDebut, onTerminer]);
 
   const validerReponses = () => {
     const questionsObligatoires = test.questions.filter(q => q.obligatoire);
@@ -160,6 +180,10 @@ export function PassageTest({ test, onTerminer, onAnnuler }: PassageTestProps) {
   };
 
   const handleSoumettre = () => {
+    if (isSubmittedRef.current) {
+      return; // Prevent multiple submissions
+    }
+    
     if (validerReponses()) {
       if (confirm("Êtes-vous sûr de vouloir soumettre votre test ? Cette action est irréversible.")) {
         soumettreTest();
