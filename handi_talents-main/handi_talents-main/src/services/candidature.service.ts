@@ -101,11 +101,38 @@ export class CandidatureService {
     });
   }
 
-  async obtenirStatistiquesEntreprise(idEntreprise: string) {
+  async obtenirCandidaturesParOffre(idOffre: string, idEntreprise: string, filtres: any = {}) {
     try {
-      return await this.candidatureRepository.obtenirStatistiquesEntreprise(idEntreprise);
+      // Vérifier que l'offre appartient à l'entreprise
+      const offre = await this.offreRepository.obtenirOffreParId(idOffre);
+      if (!offre || offre.offre.id_entreprise !== idEntreprise) {
+        throw new ErreurApi(403, "Vous n'êtes pas autorisé à voir ces candidatures");
+      }
+
+      return await this.candidatureRepository.obtenirCandidaturesParOffre(idOffre, filtres);
     } catch (error) {
-      throw new ErreurApi(500, `Erreur lors de la récupération des statistiques: ${error.message}`);
+      if (error instanceof ErreurApi) throw error;
+      throw new ErreurApi(500, `Erreur lors de la récupération des candidatures: ${error.message}`);
+    }
+  }
+
+  async obtenirDetailsCandidature(id: string, idEntreprise: string) {
+    try {
+      const candidature = await this.candidatureRepository.obtenirCandidatureParId(id);
+      if (!candidature) {
+        throw new ErreurApi(404, "Candidature non trouvée");
+      }
+
+      // Vérifier que la candidature appartient à l'entreprise
+      const offre = await this.offreRepository.obtenirOffreParId(candidature.candidature.id_offre);
+      if (offre.offre.id_entreprise !== idEntreprise) {
+        throw new ErreurApi(403, "Vous n'êtes pas autorisé à voir cette candidature");
+      }
+
+      return candidature;
+    } catch (error) {
+      if (error instanceof ErreurApi) throw error;
+      throw new ErreurApi(500, `Erreur lors de la récupération des détails: ${error.message}`);
     }
   }
 
@@ -114,5 +141,13 @@ export class CandidatureService {
     // Vérifier le profil complet du candidat
     // Vérifier les critères spécifiques de l'offre
     return true;
+  }
+
+  async obtenirStatistiquesEntreprise(idEntreprise: string) {
+    try {
+      return await this.candidatureRepository.obtenirStatistiquesEntreprise(idEntreprise);
+    } catch (error) {
+      throw new ErreurApi(500, `Erreur lors de la récupération des statistiques: ${error.message}`);
+    }
   }
 }

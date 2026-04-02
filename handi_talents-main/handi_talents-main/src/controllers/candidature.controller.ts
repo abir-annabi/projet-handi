@@ -23,14 +23,26 @@ export class CandidatureController {
   // GET /api/candidatures/mes-candidatures
   obtenirMesCandidatures = async (req: Request, res: Response) => {
     try {
-      const idCandidat = req.utilisateur.candidat?.id;
+      if (!req.utilisateur) {
+        return res.status(404).send({
+          error: "User not found",
+          success: false
+        })
+      }
+      if (!req.utilisateur.candidat) {
+        return res.status(404).send({
+          error: "Candidate account not found",
+          success: false
+        })
+      }
+      const idCandidat = req.utilisateur.candidat.id;
       if (!idCandidat) {
         return reponseErreur(res, 403, "Accès réservé aux candidats");
       }
 
       const candidatures = await this.candidatureService.obtenirCandidaturesCandidat(idCandidat);
       return reponseSucces(res, candidatures, "Candidatures récupérées avec succès");
-    } catch (error) {
+    } catch (error: any) {
       return reponseErreur(res, error.statusCode || 500, error.message);
     }
   };
@@ -52,10 +64,48 @@ export class CandidatureController {
         date_fin: req.query.date_fin ? new Date(req.query.date_fin as string) : undefined,
         page: parseInt(req.query.page as string) || 1,
         limit: parseInt(req.query.limit as string) || 10,
+        id_offre: req.query.id_offre as string, // Filtrer par offre spécifique
       };
 
       const candidatures = await this.candidatureService.obtenirCandidaturesEntreprise(idEntreprise, filtres);
       return reponseSucces(res, candidatures, "Candidatures récupérées avec succès");
+    } catch (error) {
+      return reponseErreur(res, error.statusCode || 500, error.message);
+    }
+  };
+
+  // GET /api/candidatures/offre/:idOffre - Candidatures pour une offre spécifique
+  obtenirCandidaturesParOffre = async (req: Request, res: Response) => {
+    try {
+      const idEntreprise = req.utilisateur.entreprise?.id;
+      if (!idEntreprise) {
+        return reponseErreur(res, 403, "Accès réservé aux entreprises");
+      }
+
+      const { idOffre } = req.params;
+      const filtres = {
+        statut: req.query.statut as string,
+        page: parseInt(req.query.page as string) || 1,
+        limit: parseInt(req.query.limit as string) || 10,
+      };
+
+      const candidatures = await this.candidatureService.obtenirCandidaturesParOffre(idOffre, idEntreprise, filtres);
+      return reponseSucces(res, candidatures, "Candidatures pour l'offre récupérées avec succès");
+    } catch (error) {
+      return reponseErreur(res, error.statusCode || 500, error.message);
+    }
+  };
+
+  // GET /api/candidatures/:id/details - Détails complets d'une candidature
+  obtenirDetailsCandidature = async (req: Request, res: Response) => {
+    try {
+      const idEntreprise = req.utilisateur.entreprise?.id;
+      if (!idEntreprise) {
+        return reponseErreur(res, 403, "Accès réservé aux entreprises");
+      }
+
+      const candidature = await this.candidatureService.obtenirDetailsCandidature(req.params.id, idEntreprise);
+      return reponseSucces(res, candidature, "Détails de la candidature récupérés avec succès");
     } catch (error) {
       return reponseErreur(res, error.statusCode || 500, error.message);
     }

@@ -15,6 +15,8 @@ router.get("/mes-candidatures", roleMiddleware([RoleUtilisateur.CANDIDAT]), cand
 
 // Routes pour les entreprises
 router.get("/entreprise", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.obtenirCandidaturesEntreprise);
+router.get("/offre/:idOffre", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.obtenirCandidaturesParOffre);
+router.get("/:id/details", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.obtenirDetailsCandidature);
 router.put("/:id/statut", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.modifierStatut);
 router.post("/:id/shortlist", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.shortlister);
 router.post("/:id/refuser", roleMiddleware([RoleUtilisateur.ENTREPRISE]), candidatureController.refuser);

@@ -1,18 +1,13 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { Navbar } from "@/components/navbar";
 import { RouteProtegee } from "@/components/route-protegee";
-import { TestsPsychologiquesCandidatsSimple } from "@/components/tests-psychologiques-candidats-simple";
+import { TestsPsychologiquesCandidats } from "@/components/tests-psychologiques-candidats";
 
 export default function TestsPsychologiquesCandidatPage() {
-  const { utilisateur } = useAuth();
-
   return (
     <RouteProtegee rolesAutorises={["candidat"]}>
       <div className="min-h-screen bg-gray-50">
-        {utilisateur && <Navbar utilisateur={utilisateur} />}
-        
         <main className="container mx-auto px-4 py-8">
           <div className="max-w-6xl mx-auto">
             {/* Header */}

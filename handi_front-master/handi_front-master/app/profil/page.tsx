@@ -1,7 +1,6 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { Navbar } from "@/components/navbar";
 import { RouteProtegee } from "@/components/route-protegee";
 import { ProfilCandidat } from "@/components/profil-candidat";
 import { ProfilEntreprise } from "@/components/profil-entreprise";
@@ -32,8 +31,6 @@ export default function ProfilPage() {
   return (
     <RouteProtegee>
       <div className="min-h-screen bg-gray-50">
-        {utilisateur && <Navbar utilisateur={utilisateur} />}
-        
         <main className="container mx-auto px-4 py-8">
           <div className="max-w-4xl mx-auto">
             {/* Header */}

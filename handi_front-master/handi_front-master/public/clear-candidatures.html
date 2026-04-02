@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Candidatures Data</title>
+</head>
+<body>
+    <h1>Clear Candidatures Data</h1>
+    <button onclick="clearData()">Clear localStorage candidatures data</button>
+    <div id="result"></div>
+
+    <script>
+        function clearData() {
+            // Clear candidatures data
+            localStorage.removeItem('candidatures_locales');
+            
+            // Clear any other test data
+            const keys = Object.keys(localStorage);
+            keys.forEach(key => {
+                if (key.includes('candidature') || key.includes('test_data')) {
+                    localStorage.removeItem(key);
+                }
+            });
+            
+            document.getElementById('result').innerHTML = '<p style="color: green;">✅ Candidatures data cleared successfully!</p>';
+            
+            // Reload the page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

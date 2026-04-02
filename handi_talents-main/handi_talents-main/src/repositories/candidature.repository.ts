@@ -153,6 +153,75 @@ export class CandidatureRepository {
     return candidature;
   }
 
+  async obtenirCandidaturesParOffre(idOffre: string, filtres: FiltreCandidatureDto = {}) {
+    const { page = 1, limit = 10, ...autresFiltres } = filtres;
+    const offset = (page - 1) * limit;
+
+    let query = db
+      .select({
+        candidature: candidatureTable,
+        candidat: {
+          nom: utilisateurTable.nom,
+          email: utilisateurTable.email,
+          telephone: utilisateurTable.telephone,
+          competences: candidatTable.competences,
+          experience: candidatTable.experience,
+          handicap: candidatTable.handicap,
+          cv_url: candidatTable.cv_url,
+          age: candidatTable.age,
+          secteur: candidatTable.secteur,
+        },
+        offre: {
+          titre: offreEmploiTable.titre,
+        },
+      })
+      .from(candidatureTable)
+      .innerJoin(candidatTable, eq(candidatureTable.id_candidat, candidatTable.id))
+      .innerJoin(utilisateurTable, eq(candidatTable.id_utilisateur, utilisateurTable.id_utilisateur))
+      .innerJoin(offreEmploiTable, eq(candidatureTable.id_offre, offreEmploiTable.id))
+      .where(eq(candidatureTable.id_offre, idOffre))
+      .orderBy(desc(candidatureTable.date_postulation))
+      .limit(limit)
+      .offset(offset);
+
+    // Appliquer les filtres
+    const conditions = [eq(candidatureTable.id_offre, idOffre)];
+    
+    if (autresFiltres.statut) {
+      conditions.push(eq(candidatureTable.statut, autresFiltres.statut as any));
+    }
+    
+    if (autresFiltres.score_min) {
+      conditions.push(gte(candidatureTable.score_test, autresFiltres.score_min));
+    }
+    
+    if (autresFiltres.score_max) {
+      conditions.push(lte(candidatureTable.score_test, autresFiltres.score_max));
+    }
+
+    if (conditions.length > 1) {
+      query = query.where(and(...conditions));
+    }
+
+    const candidatures = await query;
+
+    // Compter le total pour la pagination
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(candidatureTable)
+      .where(eq(candidatureTable.id_offre, idOffre));
+
+    return {
+      candidatures,
+      pagination: {
+        page,
+        limit,
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
+    };
+  }
+
   async obtenirStatistiquesEntreprise(idEntreprise: string) {
     const stats = await db
       .select({

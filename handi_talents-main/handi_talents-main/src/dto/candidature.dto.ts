@@ -19,6 +19,7 @@ export interface FiltreCandidatureDto {
   date_fin?: Date;
   page?: number;
   limit?: number;
+  id_offre?: string; // Nouveau filtre pour une offre spécifique
 }
 
 export interface CandidatureAvecDetailsDto {
@@ -26,10 +27,13 @@ export interface CandidatureAvecDetailsDto {
   candidat: {
     nom: string;
     email: string;
+    telephone?: string;
     competences: string[];
     experience: string;
     handicap: string;
     cv_url?: string;
+    age: number;
+    secteur: string;
   };
   offre: {
     titre: string;
@@ -40,4 +44,19 @@ export interface CandidatureAvecDetailsDto {
   score_test?: number;
   lettre_motivation?: string;
   notes_entreprise?: string;
+}
+
+export interface CandidatureListeDto {
+  candidatures: CandidatureAvecDetailsDto[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface StatistiquesCandidatureDto {
+  statut: string;
+  count: number;
 }
